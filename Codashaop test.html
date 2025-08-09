@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Voltexop - Top Up</title>
+<style>
+  /* CSS sama seperti sebelumnya */
+  :root{
+    --bg:#ffffff;
+    --text:#000000;
+    --card:#f2f2f2;
+    --accent:#9b4dff;
+    --success:#4caf50;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121212;
+      --text:#ffffff;
+      --card:#1e1e1e;
+      --accent:#9b4dff;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .container{max-width:520px;margin:0 auto;padding:18px;}
+  h1{margin:6px 0 18px;text-align:center;color:var(--accent)}
+  h2{margin:8px 0}
+  .page{display:none}
+  .page.active{display:block}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .game-card{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s}
+  .game-card:hover{transform:scale(1.02);border-color:var(--accent)}
+  .game-card img{width:100%;height:110px;object-fit:cover;display:block}
+  .game-card p{margin:0;padding:8px;background:var(--accent);color:#fff;text-align:center;font-weight:700}
+  .section{background:var(--card);padding:12px;border-radius:12px;margin-bottom:14px}
+  .section h3{margin:0 0 8px 0;font-size:15px}
+  .input-box {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px solid #ccc;
+    font-size: 16px;
+    background: transparent;
+    color: var(--text);
+    box-sizing: border-box;
+  }
+  .input-box:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .nominals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nominal-card {
+    background:#fff;
+    color:#000;
+    border: 2px solid #fff;
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    cursor:pointer;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .nominal-card img{width:48px;margin:8px auto;display:block}
+  .nominal-card .label{font-weight:700;margin:4px 0}
+  .nominal-card .price{color:#d32f2f;font-weight:700}
+  .nominal-card.active {
+    border-color: var(--accent);
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  }
+  .payment-list{display:flex;flex-direction:column;gap:8px}
+  .payment-item {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px;
+    border-radius:10px;
+    background:#fff;
+    color:#000;
+    cursor:pointer;
+    border: 2px solid #fff;
+    transition:transform .12s,border-color .12s, box-shadow .15s;
+  }
+  .payment-item .pay-left img{width:34px;height:auto}
+  .payment-item .pay-center{flex:1;text-align:center;font-weight:700}
+  .payment-item .pay-right{min-width:90px;text-align:right;font-weight:700;color:#333}
+  .payment-item.active {
+    border-color: var(--accent);
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  }
+  .buy-btn {
+    width:100%;
+    padding:13px;
+    border-radius:10px;
+    border:none;
+    background:gray;
+    color:#fff;
+    font-weight:700;
+    font-size:16px;
+    cursor:not-allowed;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .buy-btn.active {
+    background:var(--accent);
+    cursor:pointer;
+  }
+  .back-btn {
+    background:none;
+    border:0;
+    color:var(--text);
+    font-size:22px;
+    cursor:pointer;
+    padding:6px 0;
+    margin-bottom:8px;
+  }
+  .spinner {
+    border:3px solid rgba(255,255,255,0.3);
+    border-top:3px solid white;
+    border-radius:50%;
+    width:16px;
+    height:16px;
+    animation:spin 1s linear infinite;
+    display:inline-block;
+  }
+  @keyframes spin{
+    100%{transform:rotate(360deg)}
+  }
+  small {
+    color:rgba(0,0,0,0.55);
+    display:block;
+    margin-top:6px;
+  }
+  @media (prefers-color-scheme: dark){
+    small{color:rgba(255,255,255,0.6)}
+    .nominal-card {
+      background:#1f1f1f;
+      color:#fff;
+      border: 2px solid rgba(255 255 255 / 0.3);
+    }
+    .payment-item {
+      background:#1f1f1f;
+      color:#fff;
+      border: 2px solid rgba(255 255 255 / 0.3);
+    }
+    .nominal-card .label{color:#fff}
+    .payment-item .pay-right{color:#ddd}
+    .spinner{border-top:3px solid #000}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- PAGE 1 -->
+  <div id="page1" class="page active">
+    <h1>Voltexop</h1>
+    <h2>Pilih Game</h2>
+    <div class="games">
+      <div class="game-card" onclick="selectGame('Free Fire')">
+        <img src="https://seeklogo.com/images/F/free-fire-logo-87B66C40C5-seeklogo.com.png" alt="Free Fire">
+        <p>Free Fire</p>
+      </div>
+      <div class="game-card" onclick="selectGame('Mobile Legends')">
+        <img src="https://ibb.co.com/5WH82vXH" alt="Mobile Legends">
+        <p>Mobile Legends</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div id="page2" class="page">
+    <button class="back-btn" onclick="goToPage(1)">←</button>
+
+    <div class="section">
+      <h3>1. Masukkan Player ID</h3>
+      <input id="playerId" class="input-box" inputmode="numeric" maxlength="20" placeholder="Masukkan Player ID (angka minimal 5)">
+      <small>Hanya angka. Player ID minimal 5 digit.</small>
+      <small style="font-size: 13px; color: gray;">Contoh: (123456789)</small>
+    </div>
+
+    <div class="section" id="zoneIdSection" style="display:none;">
+      <h3>2. Masukkan Zone ID</h3>
+      <input id="zoneId" class="input-box" inputmode="numeric" maxlength="5" placeholder="Masukkan Zone ID">
+      <small>Hanya angka.</small>
+      <small style="font-size: 13px; color: gray;">Contoh: (1234)</small>
+    </div>
+
+    <div class="section">
+      <h3>3. Pilih Nominal Top Up</h3>
+      <div class="nominals" id="nominalList">
+        <div class="nominal-card" data-price="Rp 901" data-nominal="5 Diamonds">
+          <div class="label">5 Diamonds</div>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/0a/Free_fire_diamond.png" alt="diamond">
+          <div class="price">Rp 901</div>
+        </div>
+        <div class="nominal-card" data-price="Rp 1.802" data-nominal="12 Diamonds">
+          <div class="label">12 Diamonds</div>
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/0a/Free_fire_diamond.png" alt="diamond">
+          <div class="price">Rp 1.802</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>4. Pilih Metode Pembayaran</h3>
+      <div class="payment-list" id="paymentList">
+        <div class="payment-item" data-method="Dana">
+          <div class="pay-left"><img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Dana_logo.png" alt="Dana"></div>
+          <div class="pay-center">Dana</div>
+          <div class="pay-right">Rp -</div>
+        </div>
+        <div class="payment-item" data-method="OVO">
+          <div class="pay-left"><img src="https://upload.wikimedia.org/wikipedia/commons/4/41/Logo_ovo_purple.svg" alt="OVO"></div>
+          <div class="pay-center">OVO</div>
+          <div class="pay-right">Rp -</div>
+        </div>
+        <div class="payment-item" data-method="GoPay">
+          <div class="pay-left"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/GoPay_logo.svg" alt="GoPay"></div>
+          <div class="pay-center">GoPay</div>
+          <div class="pay-right">Rp -</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px"></div>
+    <button id="buyBtn" class="buy-btn">Beli Sekarang</button>
+  </div>
+
+</div>
+
+<script>
+/* state */
+let selectedGame = "";
+let selectedNominal = "";
+let selectedPrice = "";
+let selectedMethod = "";
+
+/* elements */
+const page1 = document.getElementById('page1');
+const page2 = document.getElementById('page2');
+const playerIdInput = document.getElementById('playerId');
+const zoneIdSection = document.getElementById('zoneIdSection');
+const zoneIdInput = document.getElementById('zoneId');
+const nominalList = document.getElementById('nominalList');
+const nominalCards = nominalList.querySelectorAll('.nominal-card');
+const paymentList = document.getElementById('paymentList');
+const paymentItems = paymentList.querySelectorAll('.payment-item');
+const buyBtn = document.getElementById('buyBtn');
+
+/* navigation */
+function goToPage(n){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page'+n).classList.add('active');
+}
+function selectGame(name){
+  selectedGame = name;
+  // Reset inputs and selections
+  playerIdInput.value = "";
+  zoneIdInput.value = "";
+  nominalCards.forEach(card => card.classList.remove('active'));
+  paymentItems.forEach(item => item.classList.remove('active'));
+  selectedNominal = "";
+  selectedPrice = "";
+  selectedMethod = "";
+  setMethodPrices("");
+
+  // Show/hide zoneId input based on game
+  if(selectedGame === "Mobile Legends"){
+    zoneIdSection.style.display = "block";
+  } else {
+    zoneIdSection.style.display = "none";
+  }
+
+  validateForm();
+  goToPage(2);
+  playerIdInput.focus();
+}
+
+/* helpers */
+function setMethodPrices(price){
+  paymentItems.forEach(pi => {
+    const right = pi.querySelector('.pay-right');
+    right.textContent = price || 'Rp -';
+  });
+}
+function validateForm(){
+  const idValid = (playerIdInput.value && playerIdInput.value.length >= 5);
+  const zoneVisible = (zoneIdSection.style.display !== "none");
+  const zoneValid = !zoneVisible || (zoneVisible && zoneIdInput.value.length > 0);
+  const ready = idValid && zoneValid && selectedPrice && selectedMethod;
+  if(ready){
+    buyBtn.classList.add('active');
+    buyBtn.disabled = false;
+  } else {
+    buyBtn.classList.remove('active');
+    buyBtn.disabled = true;
+  }
+}
+
+/* input: only numbers */
+[playerIdInput, zoneIdInput].forEach(input => {
+  input.addEventListener('input', e => {
+    const cleaned = e.target.value.replace(/\D/g,'');
+    if(cleaned !== e.target.value) e.target.value = cleaned;
+    validateForm();
+  });
+});
+
+/* nominal selection */
+nominalCards.forEach(card => {
+  card.addEventListener('click', () => {
+    nominalCards.forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    selectedPrice = card.getAttribute('data-price');
+    selectedNominal = card.getAttribute('data-nominal');
+    setMethodPrices(selectedPrice);
+    validateForm();
+  });
+});
+
+/* payment selection */
+paymentItems.forEach(item => {
+  item.addEventListener('click', () => {
+    paymentItems.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    selectedMethod = item.getAttribute('data-method');
+    validateForm();
+  });
+});
+
+/* buy -> loading then open WA */
+buyBtn.addEventListener('click', () => {
+  if (!buyBtn.classList.contains('active')) return;
+
+  const originalHTML = buyBtn.innerHTML;
+  buyBtn.innerHTML = '<span class="spinner"></span> Memproses...';
+  buyBtn.disabled = true;
+
+  setTimeout(() => {
+    const waNumber = '6287823774747';
+    const messageLines = [
+      'Top Up Form',
+      'Game: ' + (selectedGame || '-'),
+      'Nominal: ' + (selectedNominal || '-') + ' (' + (selectedPrice || '-') + ')',
+      'Metode pembayaran: ' + (selectedMethod || '-'),
+      'Player ID: ' + (playerIdInput.value || '-'),
+    ];
+    if(selectedGame === "Mobile Legends"){
+      messageLines.push('Zone ID: ' + (zoneIdInput.value || '-'));
+    }
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(messageLines.join('\n'))}`;
+    buyBtn.innerHTML = originalHTML;
+    buyBtn.disabled = false;
+    window.open(waUrl, '_blank');
+  }, 2000);
+});
+
+/* initial */
+document.addEventListener('DOMContentLoaded', () => {
+  goToPage(1);
+  buyBtn.disabled = true;
+});
+</script>
+</body>
+</html>
